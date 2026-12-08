@@ -89,13 +89,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=365, help="gehandelter Zeitraum bis heute in Tagen")
     ap.add_argument("--von", default=None, help="gehandelter Zeitraum ab Datum (JJJJ-MM-TT), ersetzt --days")
-    ap.add_argument("--start", type=float, default=30.0)
+    ap.add_argument("--start", type=float, default=None, help="Spielgeld zum Start (Standard: neustart_usdt aus settings.json)")
+    ap.add_argument("--neustart", type=float, default=None, help="Modus serie: neustart_usdt (Mindest-Neustart) überschreiben")
     ap.add_argument("--modus", choices=["serie", "anteil"], default=None)
     ap.add_argument("--fraction", type=float, default=None)
     ap.add_argument("--ziel", type=float, default=None, help="Modus serie: ziel_usdt überschreiben")
     ap.add_argument("--im-spiel", type=float, default=None, help="Modus serie: im_spiel_nach_ziel überschreiben (0..1)")
     ap.add_argument("--polster", type=float, default=None, help="Modus serie: polster_usdt überschreiben (0 = aus)")
-    ap.add_argument("--neustart-anteil", type=float, default=None, help="Modus serie: neustart_anteil überschreiben (0 = fest 30 USDT)")
+    ap.add_argument("--neustart-anteil", type=float, default=None, help="Modus serie: neustart_anteil überschreiben (0 = fest neustart_usdt)")
     ap.add_argument("--tresor-start", type=float, default=0.0, help="Modus serie: eigene Reserve im Tresor zum Start (wie live.py --tresor)")
     a = ap.parse_args()
     if a.von:
@@ -118,6 +119,10 @@ def main():
         cfg["polster_usdt"] = a.polster
     if a.neustart_anteil is not None:
         cfg["neustart_anteil"] = a.neustart_anteil
+    if a.neustart is not None:
+        cfg["neustart_usdt"] = a.neustart
+    if a.start is None:
+        a.start = float(cfg.get("neustart_usdt", 30.0))
     modus = a.modus or cfg["modus"]
     f = a.fraction if a.fraction is not None else cfg["margin_fraction"]
     lev, tp, kmax = cfg["leverage"], cfg["tp_pct"], cfg["max_positionen"]

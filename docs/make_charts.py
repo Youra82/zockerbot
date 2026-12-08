@@ -10,14 +10,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 T = pd.read_csv(os.path.join(HERE, "..", "forschung", "ausbruch_stark_trades.csv"), parse_dates=["einstieg", "ausstieg"])
 G = 0.075 * 10 - 0.008
 SCHWELLE = 100 / (1 + G)
-E, NEU, ZIEL, KEEP, POLSTER, DYN = 0.97, 30.0, 400.0, 0.5, 150.0, 0.15
+# Standard "Profitabelste": Start 200 USDT = 60 Spielgeld (Mindest-Neustart, 30 % des Starts) + 140 eigene Reserve im Tresor
+E, START, NEU, ZIEL, KEEP, POLSTER, DYN = 0.97, 200.0, 60.0, 1500.0, 0.40, 50.0, 0.20
 
-# Modus serie, B + Polster: Spielgeld, Tresor, eigene Einzahlungen nach jedem Trade
-spiel, tresor, ein, rows, ziele = NEU, 0.0, NEU, [], []
+# Modus serie: Spielgeld, Tresor, eigene Einzahlungen nach jedem Trade (wie live.py / backtest.py)
+spiel, tresor, ein, rows, ziele = NEU, START - NEU, START, [], []
 rows.append((T.einstieg.iloc[0], spiel, tresor, ein))
 for t, w in zip(T.ausstieg, T.treffer):
     g = E * spiel * (G if w else -1.0)
-    if w and tresor < POLSTER:
+    if w and tresor < POLSTER + START - NEU:          # Polster auf die eigene Reserve oben drauf
         tresor += 0.5 * g; g *= 0.5
     spiel += g
     neu = max(NEU, DYN * (spiel + tresor))            # dynamischer Neustart wie live
@@ -63,7 +64,7 @@ for name, t in themes.items():
         ax.scatter([d], [v], color=t["t"], s=7, zorder=3)
     ax.set_yscale("log"); ax.set_ylabel("USDT (log)"); ax.grid(color=t["grid"], lw=0.6); ax.set_ylim(10, max(S["tresor"].max(), S["spiel"].max()) * 1.6)
     tz = f"{S['tresor'].iloc[-1]:,.0f}".replace(",", ".")
-    ax.set_title(f"B + Polster, Neustart 15 %: {len(ziele)}× Ziel, Tresor {tz} USDT, eingezahlt {S['ein'].iloc[-1]:.0f} USDT",
+    ax.set_title(f"Profitabelste, Start 200: {len(ziele)}× Ziel, Tresor {tz} USDT, eingezahlt {S['ein'].iloc[-1]:.0f} USDT",
                  color=t["fg"], loc="left", fontsize=11.5)
     ax.legend(frameon=False, labelcolor=t["fg"], loc="upper left"); fig.tight_layout()
     fig.savefig(os.path.join(HERE, f"serie_{name}.png"), facecolor=t["bg"]); plt.close(fig)
