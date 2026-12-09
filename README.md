@@ -209,6 +209,7 @@ Speicherbedarf unter 200 MB; je 15 Minuten werden nur die Coins mit aktiver Tage
 | Schlüssel | Standard | Bedeutung |
 |---|---|---|
 | `echtgeld.aktiv` | true | `true` = echte Orders auf Bitget, `false` = **Papierhandel** (siehe unten) |
+| `echtgeld.zwilling` | false | nur mit `aktiv: true`: nach jedem Echtgeld-Takt läuft derselbe Takt im Papierkonto `data_papier/` als Kontroll-Zwilling (ohne Telegram); das Cockpit zeigt ihn als `zockerbot-zwilling` |
 | `echtgeld.papier_startkapital` | 200 | Startkapital des Papierkontos |
 | `coins` | 42 Coins | gehandelte USDT-Perpetuals (Bitget-Namen, z. B. `PEPE`, `SHIB`) |
 | `modus` | `serie` | `serie` = all-in mit Tresor, `anteil` = fester Anteil |

@@ -2,7 +2,8 @@
     "echtgeld": {
         "aktiv": true,
         "papier_startkapital": 200,
-        "_info": "true = echte Orders auf Bitget (secret.json). false = Papierhandel mit echten Bitget-Kursen, ohne Schlüssel; eigenes Datenverzeichnis data_papier/ (Startkapital papier_startkapital). Wird vor jedem 15m-Takt neu gelesen – Umschalten ohne Neustart; das Cockpit zeigt automatisch das passende Konto."
+        "zwilling": false,
+        "_info": "zwilling=true (nur mit aktiv=true): nach jedem Echtgeld-Takt läuft derselbe Takt im Papierkonto data_papier/ als Kontroll-Zwilling, ohne Telegram; das Cockpit zeigt ihn als zockerbot-zwilling. aktiv: true = echte Orders auf Bitget (secret.json). false = Papierhandel mit echten Bitget-Kursen, ohne Schlüssel; eigenes Datenverzeichnis data_papier/ (Startkapital papier_startkapital). Wird vor jedem 15m-Takt neu gelesen – Umschalten ohne Neustart; das Cockpit zeigt automatisch das passende Konto."
     },
     "coins": ["PEPE", "SHIB", "AAVE", "ADA", "APT", "ARB", "ATOM", "AVAX", "AXS", "BCH", "BNB", "BTC", "CRV", "DOGE",
               "DOT", "ENA", "ETC", "ETH", "FIL", "GALA", "HBAR", "ICP", "IMX", "INJ", "LDO", "LINK", "LTC", "MANA",

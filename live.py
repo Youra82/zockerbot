@@ -73,7 +73,30 @@ def make_exchange(cfg, acc):
 
 
 def modus_name(ex) -> str:
+    if getattr(ex, "zwilling", False):
+        return "ZWILLING"
     return "PAPIER" if getattr(ex, "papier", False) else "ECHTGELD"
+
+
+ZWILLING = {"ex": None}
+
+
+def zwilling_takt(cfg):
+    """Echtgeld mit Papier-Zwilling ("echtgeld": {"aktiv": true, "zwilling": true}): nach dem Echtgeld-Takt derselbe
+    Takt im Papierkonto data_papier/ – ohne Telegram, zur Kontrolle. Danach zurück auf die Echtgeld-Daten."""
+    if not (echtgeld_aktiv(cfg) and (cfg.get("echtgeld") or {}).get("zwilling") is True):
+        ZWILLING["ex"] = None
+        return
+    try:
+        if ZWILLING["ex"] is None:
+            ZWILLING["ex"] = PapierExchange(os.path.join(PAPIER_DATA, "konto.json"), startkapital(cfg, 200.0))
+            ZWILLING["ex"].zwilling = True
+        set_modus(True)
+        cycle(ZWILLING["ex"], cfg, {})
+    except Exception as e:
+        log.error(f"Zwilling-Takt abgebrochen: {type(e).__name__}: {e}", exc_info=True)
+    finally:
+        set_modus(False)
 log = logging.getLogger("zockerbot")
 DAY_CACHE = {"datum": None, "flags": {}}
 
@@ -446,6 +469,7 @@ def main():
         return
     if a.once:
         cycle(ex, cfg, tg)
+        zwilling_takt(cfg)
         return
     telegram(tg, f"zockerbot gestartet ({modus_name(ex)}): {len(cfg['coins'])} Coins, x{cfg['leverage']}, TP {cfg['tp_pct'] * 100:.1f} %, "
                  f"max. {cfg['max_positionen']} Position(en), Modus {cfg['modus']}"
@@ -476,6 +500,7 @@ def main():
             cycle(ex, cfg, tg)
         except Exception as e:
             log.error(f"Durchlauf abgebrochen: {type(e).__name__}: {e}", exc_info=True)
+        zwilling_takt(cfg)                                     # nur bei echtgeld.aktiv + zwilling, nach dem Echtgeld-Takt
 
 
 if __name__ == "__main__":
